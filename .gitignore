@@ -1,0 +1,14 @@
+# Arquivos locais e segredos
+.env
+.env.*
+
+# Chaves privadas
+*.pem
+*.key
+
+# Dumps e exports de banco de dados
+*.sql
+*.dump
+
+# Logs locais
+*.log

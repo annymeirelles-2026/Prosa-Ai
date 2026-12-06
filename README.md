@@ -1,35 +1,38 @@
-# Desafio DIO: Caderno Temático no NotebookLM - A Arte do Encontro
+# Prosa Aí
 
-## 🎯 Contexto e Objetivos
-O tema escolhido para este caderno temático é a **"Humanização da Automação no Atendimento para PMEs"**, baseado na tese da iniciativa *Prosa Aí*. O objetivo de estudo com este material no NotebookLM foi organizar a arquitetura técnica de agentes de IA (utilizando n8n, Typebot e Evolution API) e alinhá-la com frameworks de atendimento humanizado (Modelo MERC e Guestology). A meta é entender como a IA pode resolver burocracias sem perder o afeto e a empatia no trato com o cliente.
+A **Prosa Aí** é uma consultoria de automação B2B que cria agentes inteligentes de atendimento via WhatsApp. O projeto combina automação de processos, integração com sistemas e inteligência artificial para oferecer conversas ágeis, consistentes e humanizadas.
 
-## 📚 Curadoria de Fontes
-Para alimentar o NotebookLM e criar uma base de conhecimento (RAG) fiável, foram utilizadas as seguintes fontes:
-1. **Humanizing_Automation.pptx**: Apresentação principal detalhando a arquitetura técnica, o framework EDIRC, o Modelo MERC e o fluxo de Handoff.
-2. **Documentação de Boas Práticas LGPD**: Material de apoio sobre 'Privacidade by Design' e retenção de dados em ambientes controlados.
-3. **Artigos sobre Guestology (Metodologia Disney)**: Conceitos aplicados para transformar o cliente num "convidado" (Segurança, Cortesia, Show, Eficiência).
+## Stack e fluxo de dados
 
-## 🛠️ Engenharia de Prompts e "Cicatrizes" (Troubleshooting)
-Durante a exploração do tema no NotebookLM, realizei testes para extrair os melhores resumos:
+```mermaid
+flowchart LR
+    A[Cliente no WhatsApp] --> B[Evolution API · evo-go]
+    B -->|Webhook HTTPS| C[n8n · orquestração e agente IA]
+    C <--> D[Google Gemini · geração de respostas]
+    C <--> E[PostgreSQL · n8n-db · dados e memória]
+    C <--> F[n8n-runner · execução isolada]
+    C --> B
+    B --> A
+    G[Hostinger VPS KVM 2] -. hospeda .-> H[Easypanel]
+    H -. gerencia os serviços .-> B
+    H -. gerencia os serviços .-> C
+    H -. gerencia os serviços .-> D
+    H -. gerencia os serviços .-> E
+    H -. gerencia os serviços .-> F
+```
 
-*   **Prompt 1 (Teste Inicial):** *"Resuma como funciona o atendimento automático."*
-    *   **Resultado/Cicatriz:** A IA focou-se apenas nas ferramentas (WhatsApp, n8n) e ignorou a parte humana. Foi uma resposta demasiado técnica e fria.
-    *   **Prompt Ajustado (Ouro):** *"Com base no Modelo MERC e no fluxo de Handoff, explique como o atendimento automático resolve o problema técnico sem perder o calor humano, detalhando quando a IA deve transferir o contacto para um especialista."*
-    *   **Resultado:** A IA compreendeu que 80% das interações (triagem/FAQs) são resolvidas pela IA e os 20% críticos são passados (Handoff) para o Chatwoot com o contexto completo da dor do cliente.
+**Resumo:** a mensagem chega pelo WhatsApp e pela Evolution API, é encaminhada ao n8n por webhook HTTPS e passa por validações e pelo agente de IA. O agente pode consultar o Gemini, a memória/dados no PostgreSQL e ferramentas executadas pelo n8n-runner. A resposta retorna pelo n8n e pela Evolution API ao WhatsApp. Os serviços são hospedados na VPS e gerenciados pelo Easypanel. Consulte [ARQUITETURA.md](./ARQUITETURA.md) para detalhes da infraestrutura, backups e operação.
 
-## 📖 Miniguia de Estudo
+## Estrutura do repositório
 
-### Resumos Estruturados
-*   **O Dilema da Era Agêntica:** Automatizar a burocracia não significa criar robôs sem alma. A tecnologia serve à conversa, e a conversa serve ao humano.
-*   **Handoff (Transbordo Humanizado):** A IA não substitui o especialista, limpa o terreno. Identifica a intenção e a urgência. Em casos de baixa confiança ou assunto delicado, transfere imediatamente para um humano através do Chatwoot.
-*   **Tríade da Economia do Cliente:** O cliente moderno procura poupar *Tempo* (respostas 24/7), *Dinheiro* (valor percebido) e *Esforço* (facilidade de resolução via WhatsApp).
+- [ `workflows/` ](./workflows/) — exports versionados dos fluxos do n8n.
+- [ `scripts/` ](./scripts/) — futuros utilitários de manutenção, backup e monitoramento.
+- [ `prompts/` ](./prompts/) — system prompts versionados dos agentes de IA.
+- [ `ARQUITETURA.md`](./ARQUITETURA.md) — visão técnica e runbook da infraestrutura.
 
-### Glossário
-*   **Modelo MERC:** Equilíbrio entre Calor Humano e Resolução Técnica (M-Humanização, E-Escuta, R-Resolutividade, C-Clareza).
-*   **Framework EDIRC:** Motor da conversa composto por: Escuta, Diagnóstico, Intervenção, Resolução e Celebração.
-*   **RAG (Retrieval-Augmented Generation):** Base de conhecimento dinâmica alimentada com regras de negócio e FAQs para evitar alucinações da IA e garantir a segurança.
+## Boas práticas de segurança
 
-### Prompts Reutilizáveis para Revisão
-*   *"Explique o conceito de Guestology aplicado ao atendimento via WhatsApp, dando exemplos práticos de Cortesia e Eficiência."*
-*   *"Gere um exemplo de diálogo de triagem utilizando o Framework EDIRC para um escritório de advocacia."*
-*   *"Quais são as regras de ouro do NPS e como o transbordo humanizado ajuda a transformar detratores em promotores?"*
+- **Nunca faça commit de credenciais, senhas, tokens ou chaves de API**, incluindo credenciais do Google Gemini, Evolution API e PostgreSQL.
+- Arquivos `.env`, chaves privadas, dumps de banco e logs locais são ignorados pelo Git. Essa proteção é uma camada de prevenção, não substitui revisão antes do commit.
+- Ao exportar fluxos do n8n ou preparar backups, revise e remova dados de credenciais, dados pessoais, payloads e informações operacionais sensíveis antes de versionar.
+- Use o gerenciador de credenciais do n8n e variáveis/segredos configurados no ambiente de implantação para fornecer valores sensíveis. Restrinja acesso e faça rotação de qualquer segredo exposto.
